@@ -1,0 +1,114 @@
+<template>
+  <div class="container-xl container-fluid">
+    <template v-for="(customer, index) in products" :key="customer.uuid">
+      <div class="row">
+        <div class="col">
+          <h6 class="fw-bold text-dark"><span class="material-symbols-outlined me-2"> storefront </span>{{ customer.customer_name }}</h6>
+          <div class="card p-4 my-3" style="border: 1px solid #dbdbdb" v-for="item in customer.items" :key="item.uuid">
+            <div class="row">
+              <div class="col-md-2 col-12 d-flex justify-content-center mb-2">
+                <img class="w-100 mb-3 product-image" :src="item.sku_image_src" :alt="item.product_name" />
+              </div>
+              <div class="col-md-10 col-12">
+                <h6 class="text-dark">{{ item.product_name }}</h6>
+                <p class="text-muted mb-2">{{ item.brand.brand_name_en }}</p>
+                <p class="text-muted">{{ item.product_options }}</p>
+                <div class="row">
+                  <div class="col-5 col-md-3">
+                    <p class="text-muted fw-bold">{{ $t("unit.price") }}</p>
+                    <p class="text-dark mb-0">฿{{ item.unit_price }}</p>
+                    <p v-if="item.sales_type === 'rent'">/ {{ item.rental_option }}</p>
+                  </div>
+                  <div class="col-7 col-md-3">
+                    <p class="text-muted fw-bold">{{ $t("general.qty") }}</p>
+                    <p class="">{{ item.order_qty }}</p>
+                  </div>
+                  <div class="col-5 col-md-3">
+                    <p class="text-muted fw-bold">{{ $t("total.price") }}</p>
+                    <h6 class="fw-bold text-dark">฿{{ item.price }}</h6>
+                  </div>
+                  <div class="col-7 col-md-3">
+                    <template v-if="item.sales_type === 'rent'">
+                      <p class="text-muted fw-bold">{{ $t("approval.delivery.rental_plan") }}</p>
+                      <p>
+                        <span class="ms-2 badge-gradient-bg">
+                          <Badge
+                            class="text-capitalize"
+                            :class="{
+                              'gradient-primary': item.rental_plan === 'one_time',
+                              'gradient-warning': item.rental_plan === 'monthly',
+                            }"
+                            :value="item.rental_plan.replace(/_/g, ' ')"
+                          >
+                          </Badge>
+                        </span>
+                      </p>
+                      <p class="mb-0">
+                        <span v-dateFormat="item.start_date" />
+                        <span v-if="item.rental_plan === 'monthly'"> (recurring)</span>
+                        <template v-if="item.rental_plan === 'one_time'"> - <span v-dateFormat="item.end_date" /> </template>
+                      </p>
+                      <p>
+                        <span> ({{ item.rental_period }})</span>
+                      </p>
+                    </template>
+                  </div>
+                </div>
+                <Divider />
+                <div class="d-flex justify-content-between">
+                  <product-status :status="item.status" />
+                  <!-- <Button class="p-button-outlined" label="See Invoice" @click="seeInvoiceFn" /> -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Divider v-if="index + 1 !== products.length" />
+    </template>
+  </div>
+</template>
+
+<script lang="ts">
+import { useCommonService } from "@/services/common.service";
+import { OrderHistoryCustomer } from "@/services/model/order.model";
+import { PropType } from "vue";
+export default {
+  props: {
+    customers: { type: Array as PropType<Array<OrderHistoryCustomer>> },
+    seeInvoiceFn: { type: Function },
+  },
+  setup: () => ({
+    commonService: useCommonService(),
+  }),
+  computed: {
+    products() {
+      return this.customers;
+    },
+  },
+  mounted() {
+    this.getImage();
+  },
+  methods: {
+    getImage() {
+      for (let item of this.products) {
+        for (let image of item.items) {
+          let img = "../../../assets/no-image.jpg";
+          image.sku_image_src = img;
+
+          this.commonService
+            .getImage(image.sku_image)
+            .then((res) => {
+              img = res;
+              image.sku_image_src = img;
+            })
+            .catch((error) => {});
+        }
+      }
+    },
+  },
+};
+</script>
+
+<style></style>
