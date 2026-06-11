@@ -2,9 +2,7 @@
 
 ## Overview
 This project is the **frontend part of the NHealth System**, a hospital equipment and asset management platform.
-It is designed to help hospitals manage medical equipment in an organized way, including tracking usage, maintenance, repairs, and user access permissions.<img width="1896" height="914" alt="Screenshot 2025-09-11 142735" src="https://github.com/user-attachments/assets/b0cd36f9-754e-4f61-b514-e2c6fb3a2341" />
-<img width="1896" height="914" alt="Screenshot 2025-09-11 142735" src="https://github.com/user-attachments/assets/51e02376-1f5e-4b01-942b-c838284b770e" />
-
+It is designed to help hospitals manage medical equipment in an organized way, including tracking usage, maintenance, repairs, and user access permissions.
 The system is used internally in a hospital environment and integrates with an existing backend system.
 
 ---
